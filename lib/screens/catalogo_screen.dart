@@ -1,0 +1,78 @@
+import 'package:ai_cesar_garcia_fakestore/models/producto.dart';
+import 'package:ai_cesar_garcia_fakestore/services/catalogo_servicio.dart';
+import 'package:ai_cesar_garcia_fakestore/widgets/producto_tarjeta.dart';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+class CatalogoScreen extends StatefulWidget {
+  const CatalogoScreen({super.key, this.cliente});
+
+  final http.Client? cliente;
+
+  @override
+  State<CatalogoScreen> createState() => _CatalogoScreenState();
+}
+
+class _CatalogoScreenState extends State<CatalogoScreen> {
+  late final http.Client _cliente;
+  late Future<List<Producto>> _productos;
+
+  @override
+  void initState() {
+    super.initState();
+    _cliente = widget.cliente ?? http.Client();
+    _productos = CatalogoServicio(_cliente).obtenerProductos();
+  }
+
+  @override
+  void dispose() {
+    if (widget.cliente == null) _cliente.close();
+    super.dispose();
+  }
+
+  void _reintentar() {
+    setState(() {
+      _productos = CatalogoServicio(_cliente).obtenerProductos();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Catálogo de tienda')),
+      body: FutureBuilder<List<Producto>>(
+        future: _productos,
+        builder: (context, resultado) {
+          if (resultado.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (resultado.hasError) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('No se pudieron cargar los productos.'),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed: _reintentar,
+                    child: const Text('Reintentar'),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          final productos = resultado.data ?? [];
+          if (productos.isEmpty) {
+            return const Center(child: Text('No hay productos disponibles.'));
+          }
+          return ListView.builder(
+            itemCount: productos.length,
+            itemBuilder: (context, indice) =>
+                ProductoTarjeta(producto: productos[indice]),
+          );
+        },
+      ),
+    );
+  }
+}
