@@ -1,5 +1,6 @@
 import 'package:ai_cesar_garcia_fakestore/models/producto.dart';
 import 'package:ai_cesar_garcia_fakestore/services/catalogo_servicio.dart';
+import 'package:ai_cesar_garcia_fakestore/screens/detalle_screen.dart';
 import 'package:ai_cesar_garcia_fakestore/widgets/producto_tarjeta.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -68,8 +69,15 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
           }
           return ListView.builder(
             itemCount: productos.length,
-            itemBuilder: (context, indice) =>
-                ProductoTarjeta(producto: productos[indice]),
+            itemBuilder: (context, indice) => ProductoTarjeta(
+              producto: productos[indice],
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => DetalleScreen(producto: productos[indice]),
+                ),
+              ),
+            ),
           );
         },
       ),
