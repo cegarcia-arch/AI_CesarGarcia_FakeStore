@@ -41,4 +41,24 @@ void main() {
     expect(intentos, 2);
     cliente.close();
   });
+
+  testWidgets('abre el detalle y recibe el producto elegido', (tester) async {
+    final cliente = MockClient(
+      (_) async => http.Response(
+        '[{"id":7,"title":"Mochila roja","price":19.9,'
+        '"description":"Resistente al agua","category":"bolsos",'
+        '"image":"https://ejemplo.test/mochila.png"}]',
+        200,
+      ),
+    );
+
+    await tester.pumpWidget(CatalogoApp(cliente: cliente));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mochila roja'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Detalle del producto'), findsOneWidget);
+    expect(find.text('Resistente al agua'), findsOneWidget);
+    cliente.close();
+  });
 }
