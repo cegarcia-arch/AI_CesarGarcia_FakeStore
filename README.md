@@ -9,8 +9,8 @@ El proyecto está en desarrollo local. La aplicación consultará productos de [
 - Proyecto Android creado con Flutter.
 - Modelo `Producto` con conversión desde y hacia JSON.
 - Servicio HTTP para consultar productos y manejar respuestas fallidas.
-- Pantalla inicial propia; todavía no presenta el catálogo.
-- Pruebas del modelo, del servicio y de la pantalla inicial.
+- Lista dinámica de productos con tarjetas, indicador de carga, mensaje de error y botón de reintento.
+- Pruebas del modelo, del servicio y de la carga fallida con reintento.
 
 ## Ejecutar en local
 
@@ -30,13 +30,12 @@ flutter test
 
 ## Próximas etapas
 
-1. Crear la lista dinámica de productos con estados de carga, error y reintento.
-2. Añadir la pantalla de detalle y pasarle un producto mediante `Navigator`.
-3. Añadir favoritos con Hive y verificar su persistencia al cerrar y abrir.
-4. Crear el formulario de búsqueda con dos reglas de validación.
-5. Documentar la investigación con código explicado, dificultades y tres fuentes; registrar capturas reales.
-6. Completar la colaboración, los enlaces de APK o video y el informe PDF cuando existan las evidencias.
+1. Añadir la pantalla de detalle y pasarle un producto mediante `Navigator`.
+2. Añadir favoritos con Hive y verificar su persistencia al cerrar y abrir.
+3. Crear el formulario de búsqueda con dos reglas de validación.
+4. Documentar la investigación con código explicado, dificultades y tres fuentes; registrar capturas reales.
+5. Completar la colaboración, los enlaces de APK o video y el informe PDF cuando existan las evidencias.
 
 ## Uso de IA
 
-Se ha usado Codex como apoyo para crear la estructura inicial, proponer el modelo y el servicio HTTP, y revisar pruebas. Esta información se ampliará en la declaración firmada del informe. El código y la explicación deben ser revisados y adaptados por el estudiante antes de la entrega.
+Se ha usado Codex como apoyo para crear la estructura inicial, proponer el modelo, el servicio HTTP y una primera pantalla de catálogo, y revisar pruebas. Esta información se ampliará en la declaración firmada del informe. El código y la explicación deben ser revisados y adaptados por el estudiante antes de la entrega.
