@@ -1,10 +1,12 @@
 import 'package:ai_cesar_garcia_fakestore/models/producto.dart';
+import 'package:ai_cesar_garcia_fakestore/services/favoritos_repositorio.dart';
 import 'package:flutter/material.dart';
 
 class DetalleScreen extends StatelessWidget {
-  const DetalleScreen({super.key, required this.producto});
+  const DetalleScreen({super.key, required this.producto, this.favoritos});
 
   final Producto producto;
+  final FavoritosRepositorio? favoritos;
 
   @override
   Widget build(BuildContext context) {

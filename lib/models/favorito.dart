@@ -7,12 +7,11 @@ class Favorito {
   final String nota;
 
   factory Favorito.fromMap(Map<dynamic, dynamic> datos) => Favorito(
-    producto: Producto.fromJson(Map<String, dynamic>.from(datos['producto'] as Map)),
+    producto: Producto.fromJson(
+      Map<String, dynamic>.from(datos['producto'] as Map),
+    ),
     nota: datos['nota'] as String? ?? '',
   );
 
-  Map<String, dynamic> toMap() => {
-    'producto': producto.toJson(),
-    'nota': nota,
-  };
+  Map<String, dynamic> toMap() => {'producto': producto.toJson(), 'nota': nota};
 }

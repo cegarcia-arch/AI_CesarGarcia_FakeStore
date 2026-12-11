@@ -8,10 +8,9 @@ class FavoritosRepositorio extends ChangeNotifier {
 
   final Box<Map> _caja;
 
-  List<Favorito> listar() => _caja.values
-      .map((datos) => Favorito.fromMap(datos))
-      .toList()
-      ..sort((a, b) => a.producto.titulo.compareTo(b.producto.titulo));
+  List<Favorito> listar() =>
+      _caja.values.map((datos) => Favorito.fromMap(datos)).toList()
+        ..sort((a, b) => a.producto.titulo.compareTo(b.producto.titulo));
 
   Favorito? obtener(int id) {
     final datos = _caja.get(id);
@@ -22,14 +21,20 @@ class FavoritosRepositorio extends ChangeNotifier {
 
   Future<void> agregar(Producto producto) async {
     if (contiene(producto.id)) return;
-    await _caja.put(producto.id, Favorito(producto: producto, nota: '').toMap());
+    await _caja.put(
+      producto.id,
+      Favorito(producto: producto, nota: '').toMap(),
+    );
     notifyListeners();
   }
 
   Future<void> actualizarNota(int id, String nota) async {
     final favorito = obtener(id);
     if (favorito == null) throw StateError('El producto no está en favoritos');
-    await _caja.put(id, Favorito(producto: favorito.producto, nota: nota).toMap());
+    await _caja.put(
+      id,
+      Favorito(producto: favorito.producto, nota: nota).toMap(),
+    );
     notifyListeners();
   }
 
