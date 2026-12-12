@@ -20,6 +20,9 @@ class CatalogoScreen extends StatefulWidget {
 class _CatalogoScreenState extends State<CatalogoScreen> {
   late final http.Client _cliente;
   late Future<List<Producto>> _productos;
+  final _formulario = GlobalKey<FormState>();
+  final _busqueda = TextEditingController();
+  String _consulta = '';
 
   @override
   void initState() {
@@ -30,6 +33,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
 
   @override
   void dispose() {
+    _busqueda.dispose();
     if (widget.cliente == null) _cliente.close();
     super.dispose();
   }
@@ -59,49 +63,118 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
             ),
         ],
       ),
-      body: FutureBuilder<List<Producto>>(
-        future: _productos,
-        builder: (context, resultado) {
-          if (resultado.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (resultado.hasError) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Form(
+              key: _formulario,
+              child: Row(
                 children: [
-                  const Text('No se pudieron cargar los productos.'),
-                  const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: _reintentar,
-                    child: const Text('Reintentar'),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _busqueda,
+                      decoration: const InputDecoration(
+                        labelText: 'Buscar productos',
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (valor) {
+                        final texto = valor?.trim() ?? '';
+                        if (texto.isEmpty) {
+                          return 'Escribe un producto';
+                        }
+                        if (texto.length < 2) {
+                          return 'Usa al menos 2 caracteres';
+                        }
+                        return null;
+                      },
+                      onFieldSubmitted: (_) => _buscar(),
+                    ),
                   ),
+                  const SizedBox(width: 8),
+                  IconButton.filled(
+                    tooltip: 'Buscar',
+                    onPressed: _buscar,
+                    icon: const Icon(Icons.search),
+                  ),
+                  if (_consulta.isNotEmpty)
+                    IconButton(
+                      tooltip: 'Limpiar búsqueda',
+                      onPressed: () => setState(() {
+                        _busqueda.clear();
+                        _consulta = '';
+                        _formulario.currentState?.reset();
+                      }),
+                      icon: const Icon(Icons.clear),
+                    ),
                 ],
               ),
-            );
-          }
-
-          final productos = resultado.data ?? [];
-          if (productos.isEmpty) {
-            return const Center(child: Text('No hay productos disponibles.'));
-          }
-          return ListView.builder(
-            itemCount: productos.length,
-            itemBuilder: (context, indice) => ProductoTarjeta(
-              producto: productos[indice],
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (_) => DetalleScreen(
-                    producto: productos[indice],
-                    favoritos: widget.favoritos,
-                  ),
-                ),
-              ),
             ),
-          );
-        },
+          ),
+          Expanded(
+            child: FutureBuilder<List<Producto>>(
+              future: _productos,
+              builder: (context, resultado) {
+                if (resultado.connectionState != ConnectionState.done) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (resultado.hasError) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('No se pudieron cargar los productos.'),
+                        const SizedBox(height: 12),
+                        FilledButton(
+                          onPressed: _reintentar,
+                          child: const Text('Reintentar'),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                final productos = (resultado.data ?? [])
+                    .where(
+                      (producto) =>
+                          producto.titulo.toLowerCase().contains(_consulta),
+                    )
+                    .toList();
+                if (productos.isEmpty) {
+                  return Center(
+                    child: Text(
+                      _consulta.isEmpty
+                          ? 'No hay productos disponibles.'
+                          : 'No se encontraron productos.',
+                    ),
+                  );
+                }
+                return ListView.builder(
+                  itemCount: productos.length,
+                  itemBuilder: (context, indice) => ProductoTarjeta(
+                    producto: productos[indice],
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => DetalleScreen(
+                          producto: productos[indice],
+                          favoritos: widget.favoritos,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
+  }
+
+  void _buscar() {
+    if (_formulario.currentState!.validate()) {
+      setState(() => _consulta = _busqueda.text.trim().toLowerCase());
+    }
   }
 }
