@@ -2,6 +2,7 @@ import 'package:ai_cesar_garcia_fakestore/models/producto.dart';
 import 'package:ai_cesar_garcia_fakestore/services/catalogo_servicio.dart';
 import 'package:ai_cesar_garcia_fakestore/services/favoritos_repositorio.dart';
 import 'package:ai_cesar_garcia_fakestore/screens/detalle_screen.dart';
+import 'package:ai_cesar_garcia_fakestore/screens/favoritos_screen.dart';
 import 'package:ai_cesar_garcia_fakestore/widgets/producto_tarjeta.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -42,7 +43,22 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Catálogo de tienda')),
+      appBar: AppBar(
+        title: const Text('Catálogo de tienda'),
+        actions: [
+          if (widget.favoritos != null)
+            IconButton(
+              tooltip: 'Mis favoritos',
+              icon: const Icon(Icons.favorite),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => FavoritosScreen(favoritos: widget.favoritos!),
+                ),
+              ),
+            ),
+        ],
+      ),
       body: FutureBuilder<List<Producto>>(
         future: _productos,
         builder: (context, resultado) {
