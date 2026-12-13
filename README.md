@@ -1,41 +1,86 @@
 # Catálogo de tienda
 
-Proyecto de la Actividad Integradora de Programación para Dispositivos Móviles (Programación IV), Universidad Ecotec. Autor: César Leonardo García Macías (`cegarcia-arch`). Docente: Gregorio Cruz.
+Aplicación Flutter para consultar productos de [Fake Store API](https://fakestoreapi.com/), buscar en el catálogo y guardar favoritos con notas locales.
 
-El proyecto está en desarrollo local. La aplicación consultará productos de [Fake Store API](https://fakestoreapi.com/) y tendrá pantallas de catálogo, detalle y favoritos. Los favoritos se guardarán con Hive y permitirán agregar, consultar, editar una nota y eliminar, para cubrir el CRUD local del tema de investigación.
+**Autor:** César Leonardo García Macías · [cegarcia-arch](https://github.com/cegarcia-arch)  
+**Asignatura:** Programación para Dispositivos Móviles (Programación IV) · Universidad Ecotec  
+**Docente:** Gregorio Cruz  
+**Colaboradores:** pendientes de confirmar por el equipo.
 
-## Estado actual
+## Pantallas
 
-- Proyecto Android creado con Flutter.
-- Modelo `Producto` con conversión desde y hacia JSON.
-- Servicio HTTP para consultar productos y manejar respuestas fallidas.
-- Lista dinámica de productos con tarjetas, indicador de carga, mensaje de error y botón de reintento.
-- Pruebas del modelo, del servicio y de la carga fallida con reintento.
+Las capturas reales del catálogo, el detalle y los favoritos se incorporarán tras la comprobación visual de esta versión en el emulador.
 
-## Ejecutar en local
+## Funcionalidades
 
-Se necesita Flutter con el entorno de Android configurado. Desde la raíz del proyecto:
+- Consulta asíncrona de productos con `http` y conversión JSON mediante `Producto.fromJson`.
+- Lista dinámica con tarjetas personalizadas, indicador de carga, error y botón de reintento.
+- Búsqueda por nombre con dos reglas: texto obligatorio y mínimo de dos caracteres.
+- Navegación entre catálogo, detalle y favoritos; el producto elegido se pasa a la pantalla de detalle.
+- Favoritos persistidos con Hive. Se puede agregar un producto, consultar los guardados, editar una nota y eliminarlo. Los favoritos siguen disponibles al volver a abrir la app en el mismo dispositivo.
+
+## Tecnologías y paquetes
+
+Flutter y Dart para la interfaz Android; `http` para la API REST; `hive_flutter` y su dependencia Hive para almacenamiento local. La estructura separa `models/`, `services/`, `screens/` y `widgets/`.
+
+## Clonar y ejecutar
+
+Instalar Flutter y preparar un dispositivo o emulador Android. Los comandos funcionan desde una terminal con Flutter disponible, tanto en Windows como en Linux:
 
 ```bash
+git clone https://github.com/cegarcia-arch/AI_CesarGarcia_FakeStore.git
+cd AI_CesarGarcia_FakeStore
 flutter pub get
 flutter run
 ```
 
-Para revisar el código:
+La conexión a Internet es necesaria para cargar el catálogo; los favoritos ya guardados se consultan localmente. Para verificar el proyecto:
 
 ```bash
 flutter analyze
 flutter test
+flutter build apk --debug
 ```
 
-## Próximas etapas
+El APK local de depuración queda en `build/app/outputs/flutter-apk/app-debug.apk`. Ese archivo no se incluye en Git; el enlace público de APK o video se añadirá cuando se prepare la entrega.
 
-1. Añadir la pantalla de detalle y pasarle un producto mediante `Navigator`.
-2. Añadir favoritos con Hive y verificar su persistencia al cerrar y abrir.
-3. Crear el formulario de búsqueda con dos reglas de validación.
-4. Documentar la investigación con código explicado, dificultades y tres fuentes; registrar capturas reales.
-5. Completar la colaboración, los enlaces de APK o video y el informe PDF cuando existan las evidencias.
+## Investigación aplicada: base de datos local con Hive
+
+**Problema:** la respuesta de la API no recuerda qué productos interesan al usuario. Guardar un favorito con una nota en el dispositivo permite recuperarlo después de cerrar y abrir la aplicación. Hive almacena pares clave-valor locales; en este proyecto la clave es el `id` del producto y el valor contiene sus datos y la nota.
+
+**Instalación y configuración:** `flutter pub add hive_flutter`; al iniciar la app se ejecutan `Hive.initFlutter()` y `Hive.openBox<Map>('favoritos')` antes de mostrar la interfaz. La caja se entrega a `FavoritosRepositorio`.
+
+**Fragmento clave de este proyecto:**
+
+```dart
+Future<void> actualizarNota(int id, String nota) async {
+  final favorito = obtener(id);
+  if (favorito == null) throw StateError('El producto no está en favoritos');
+  await _caja.put(id, Favorito(producto: favorito.producto, nota: nota).toMap());
+  notifyListeners();
+}
+```
+
+`obtener` lee el registro; `put` reemplaza el valor de esa clave con la nota nueva; `notifyListeners` actualiza las pantallas. En el mismo repositorio, `agregar`, `listar` y `eliminar` completan el CRUD. La prueba `favoritos_repositorio_test.dart` cierra y reabre la caja para comprobar persistencia.
+
+**Dificultades encontradas durante la implementación asistida:** el valor recuperado de Hive es un `Map` dinámico, por lo que `Favorito.fromMap` lo convierte a `Map<String, dynamic>` antes de pasarlo a `Producto.fromJson`. En pruebas de widgets, las escrituras asíncronas de Hive tuvieron que esperar a la operación real de disco antes de comprobar la actualización visible. El estudiante debe revisar y explicar estas decisiones con sus propias palabras antes de entregar.
+
+**Fuentes técnicas para revisar:**
+
+1. [Hive, página del paquete en pub.dev](https://pub.dev/packages/hive): concepto de caja y operaciones de lectura y escritura.
+2. [hive_flutter, página del paquete en pub.dev](https://pub.dev/packages/hive_flutter): integración de Hive con Flutter.
+3. [Flutter, Choose a database for your Flutter app](https://docs.flutter.dev/data-and-backend/persistence/choose-a-database): elección de almacenamiento local de clave y valor.
+
+Esta sección es un borrador técnico asistido por IA; la investigación personal y su explicación final corresponden al estudiante, según las reglas de la actividad.
+
+## Colaboración
+
+Pendiente de la formación del equipo y de los aportes reales. Aquí se registrarán los dos colaboradores, los issues, los PR recibidos con sus autores, la revisión y los enlaces a los dos PR enviados. No se atribuyen aportes que aún no existen.
 
 ## Uso de IA
 
-Se ha usado Codex como apoyo para crear la estructura inicial, proponer el modelo, el servicio HTTP y una primera pantalla de catálogo, y revisar pruebas. Esta información se ampliará en la declaración firmada del informe. El código y la explicación deben ser revisados y adaptados por el estudiante antes de la entrega.
+Se usó Codex de forma extensa para preparar código, pruebas y este borrador de README. El estudiante debe revisar, modificar y comprender el material antes de presentarlo; también debe declarar en el PDF los archivos y commits asistidos, sus instrucciones principales y los cambios que hizo. Los comentarios de revisión de PR y la declaración firmada deben ser personales.
+
+## APK o video
+
+Pendiente de publicar el APK en una Release de GitHub o enlazar un video de 2 a 3 minutos con todas las pantallas, carga, error y persistencia. La compilación local no equivale a una publicación.
