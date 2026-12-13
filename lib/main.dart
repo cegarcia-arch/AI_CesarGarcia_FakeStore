@@ -21,6 +21,7 @@ class CatalogoApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Catálogo de tienda',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(colorSchemeSeed: const Color(0xFF185C56)),
       home: CatalogoScreen(cliente: cliente, favoritos: favoritos),
     );
