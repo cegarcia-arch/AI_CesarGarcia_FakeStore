@@ -45,10 +45,10 @@ La conexión a Internet es necesaria para cargar el catálogo; los favoritos ya 
 ```bash
 flutter analyze
 flutter test
-flutter build apk --debug
+flutter build apk --release
 ```
 
-El APK local de depuración queda en `build/app/outputs/flutter-apk/app-debug.apk`. Ese archivo no se incluye en Git; el enlace público de APK o video se añadirá cuando se prepare la entrega.
+El APK local queda en `build/app/outputs/flutter-apk/app-release.apk`. Este proyecto aún usa la firma de depuración predeterminada de Flutter para esa compilación; el archivo no se incluye en Git. El enlace público de APK o video se añadirá cuando se prepare la entrega.
 
 ## Investigación aplicada: base de datos local con Hive
 
