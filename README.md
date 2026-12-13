@@ -9,7 +9,13 @@ Aplicación Flutter para consultar productos de [Fake Store API](https://fakesto
 
 ## Pantallas
 
-Las capturas reales del catálogo, el detalle y los favoritos se incorporarán tras la comprobación visual de esta versión en el emulador.
+Capturas reales de la versión Android ejecutada en un emulador:
+
+| Catálogo | Detalle | Favoritos con nota |
+| --- | --- | --- |
+| ![Catálogo de productos](docs/capturas/catalogo.png) | ![Detalle de un producto](docs/capturas/detalle.png) | ![Favorito con nota](docs/capturas/favoritos.png) |
+
+La nota del favorito también se comprobó después de cerrar y volver a abrir la app en el emulador.
 
 ## Funcionalidades
 
