@@ -1,9 +1,10 @@
-import 'package:ai_cesar_garcia_fakestore/models/producto.dart';
+﻿import 'package:ai_cesar_garcia_fakestore/models/producto.dart';
 import 'package:ai_cesar_garcia_fakestore/models/producto_es.dart';
 import 'package:ai_cesar_garcia_fakestore/services/catalogo_servicio.dart';
 import 'package:ai_cesar_garcia_fakestore/services/favoritos_repositorio.dart';
 import 'package:ai_cesar_garcia_fakestore/screens/detalle_screen.dart';
 import 'package:ai_cesar_garcia_fakestore/screens/favoritos_screen.dart';
+import 'package:ai_cesar_garcia_fakestore/widgets/catalogo_error_estado.dart';
 import 'package:ai_cesar_garcia_fakestore/widgets/producto_tarjeta.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -49,7 +50,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Catálogo de tienda'),
+        title: const Text('CatÃ¡logo de tienda'),
         actions: [
           if (widget.favoritos != null)
             IconButton(
@@ -100,7 +101,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                   ),
                   if (_consulta.isNotEmpty)
                     IconButton(
-                      tooltip: 'Limpiar búsqueda',
+                      tooltip: 'Limpiar bÃºsqueda',
                       onPressed: () => setState(() {
                         _busqueda.clear();
                         _consulta = '';
@@ -120,18 +121,9 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (resultado.hasError) {
-                  return Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text('No se pudieron cargar los productos.'),
-                        const SizedBox(height: 12),
-                        FilledButton(
-                          onPressed: _reintentar,
-                          child: const Text('Reintentar'),
-                        ),
-                      ],
-                    ),
+                  return CatalogoErrorEstado(
+                    detalle: _mensajeDeError(resultado.error),
+                    onReintentar: _reintentar,
                   );
                 }
 
@@ -172,6 +164,13 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
         ],
       ),
     );
+  }
+
+  String _mensajeDeError(Object? error) {
+    if (error is CatalogoException) {
+      return error.mensaje;
+    }
+    return 'OcurriÃ³ un problema inesperado al consultar la tienda.';
   }
 
   void _buscar() {
