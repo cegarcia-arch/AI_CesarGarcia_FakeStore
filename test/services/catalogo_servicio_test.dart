@@ -27,7 +27,47 @@ void main() {
 
     await expectLater(
       CatalogoServicio(cliente).obtenerProductos(),
-      throwsA(isA<Exception>()),
+      throwsA(
+        isA<CatalogoException>().having(
+          (e) => e.mensaje,
+          'mensaje',
+          contains('error 503'),
+        ),
+      ),
+    );
+    cliente.close();
+  });
+
+  test('informa con mensaje claro cuando falla la conexión', () async {
+    final cliente = MockClient(
+      (_) async => throw http.ClientException('Sin red'),
+    );
+
+    await expectLater(
+      CatalogoServicio(cliente).obtenerProductos(),
+      throwsA(
+        isA<CatalogoException>().having(
+          (e) => e.mensaje,
+          'mensaje',
+          contains('No se pudo conectar con la tienda'),
+        ),
+      ),
+    );
+    cliente.close();
+  });
+
+  test('informa cuando la respuesta JSON no tiene formato válido', () async {
+    final cliente = MockClient((_) async => http.Response('no-es-json', 200));
+
+    await expectLater(
+      CatalogoServicio(cliente).obtenerProductos(),
+      throwsA(
+        isA<CatalogoException>().having(
+          (e) => e.mensaje,
+          'mensaje',
+          contains('formato válido'),
+        ),
+      ),
     );
     cliente.close();
   });
