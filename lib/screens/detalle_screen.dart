@@ -1,4 +1,5 @@
 import 'package:ai_cesar_garcia_fakestore/models/producto.dart';
+import 'package:ai_cesar_garcia_fakestore/models/producto_es.dart';
 import 'package:ai_cesar_garcia_fakestore/services/favoritos_repositorio.dart';
 import 'package:flutter/material.dart';
 
@@ -114,12 +115,12 @@ class _DetalleScreenState extends State<DetalleScreen> {
           ),
           const SizedBox(height: 20),
           Text(
-            widget.producto.titulo,
+            widget.producto.tituloEnEspanol,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: 8),
           Text(
-            widget.producto.categoria,
+            widget.producto.categoriaEnEspanol,
             style: Theme.of(context).textTheme.labelLarge,
           ),
           const SizedBox(height: 8),
@@ -134,7 +135,7 @@ class _DetalleScreenState extends State<DetalleScreen> {
             ),
           ],
           const SizedBox(height: 20),
-          Text(widget.producto.descripcion),
+          Text(widget.producto.descripcionEnEspanol),
           const SizedBox(height: 24),
           _accionesFavorito(),
         ],

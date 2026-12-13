@@ -1,5 +1,6 @@
 import 'package:ai_cesar_garcia_fakestore/models/favorito.dart';
 import 'package:ai_cesar_garcia_fakestore/models/producto.dart';
+import 'package:ai_cesar_garcia_fakestore/models/producto_es.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -9,8 +10,10 @@ class FavoritosRepositorio extends ChangeNotifier {
   final Box<Map> _caja;
 
   List<Favorito> listar() =>
-      _caja.values.map((datos) => Favorito.fromMap(datos)).toList()
-        ..sort((a, b) => a.producto.titulo.compareTo(b.producto.titulo));
+      _caja.values.map((datos) => Favorito.fromMap(datos)).toList()..sort(
+        (a, b) =>
+            a.producto.tituloEnEspanol.compareTo(b.producto.tituloEnEspanol),
+      );
 
   Favorito? obtener(int id) {
     final datos = _caja.get(id);

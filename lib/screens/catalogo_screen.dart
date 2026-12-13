@@ -1,4 +1,5 @@
 import 'package:ai_cesar_garcia_fakestore/models/producto.dart';
+import 'package:ai_cesar_garcia_fakestore/models/producto_es.dart';
 import 'package:ai_cesar_garcia_fakestore/services/catalogo_servicio.dart';
 import 'package:ai_cesar_garcia_fakestore/services/favoritos_repositorio.dart';
 import 'package:ai_cesar_garcia_fakestore/screens/detalle_screen.dart';
@@ -136,8 +137,9 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
 
                 final productos = (resultado.data ?? [])
                     .where(
-                      (producto) =>
-                          producto.titulo.toLowerCase().contains(_consulta),
+                      (producto) => producto.tituloEnEspanol
+                          .toLowerCase()
+                          .contains(_consulta),
                     )
                     .toList();
                 if (productos.isEmpty) {

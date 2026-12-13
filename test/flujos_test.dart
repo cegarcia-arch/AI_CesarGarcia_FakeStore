@@ -60,6 +60,35 @@ void main() {
     cliente.close();
   });
 
+  testWidgets('busca en español aunque la API envíe el nombre en inglés', (
+    tester,
+  ) async {
+    final cliente = MockClient(
+      (_) async => http.Response(
+        '[{"id":1,"title":"Fjallraven - Foldsack No. 1 Backpack, Fits 15 Laptops",'
+        '"price":109.95,"description":"Backpack","category":"men\'s clothing",'
+        '"image":"https://ejemplo.test/mochila.png"}]',
+        200,
+      ),
+    );
+    await tester.pumpWidget(CatalogoApp(cliente: cliente));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Mochila Fjallraven para portátil de 15 pulgadas'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(find.byType(TextFormField), 'mochila');
+    await tester.tap(find.byTooltip('Buscar'));
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Mochila Fjallraven para portátil de 15 pulgadas'),
+      findsOneWidget,
+    );
+    cliente.close();
+  });
+
   testWidgets('guarda una nota y muestra el favorito en su pantalla', (
     tester,
   ) async {

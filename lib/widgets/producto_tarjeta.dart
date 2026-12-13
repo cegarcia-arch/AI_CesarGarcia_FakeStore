@@ -1,4 +1,5 @@
 import 'package:ai_cesar_garcia_fakestore/models/producto.dart';
+import 'package:ai_cesar_garcia_fakestore/models/producto_es.dart';
 import 'package:flutter/material.dart';
 
 class ProductoTarjeta extends StatelessWidget {
@@ -38,7 +39,7 @@ class ProductoTarjeta extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      producto.titulo,
+                      producto.tituloEnEspanol,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleMedium,
