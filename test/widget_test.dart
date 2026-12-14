@@ -97,4 +97,59 @@ void main() {
     expect(find.text('Audífonos'), findsOneWidget);
     cliente.close();
   });
+
+  testWidgets('muestra error claro de conexión y se recupera al reintentar', (
+    tester,
+  ) async {
+    var intentos = 0;
+    final cliente = MockClient((_) async {
+      intentos++;
+      if (intentos == 1) {
+        throw http.ClientException('Sin conexión');
+      }
+      return http.Response(
+        '[{"id":9,"title":"Chaqueta azul","price":35.0,'
+        '"description":"Abrigo ligero","category":"ropa",'
+        '"image":"https://ejemplo.test/chaqueta.png"}]',
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      );
+    });
+
+    await tester.pumpWidget(CatalogoApp(cliente: cliente));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No se pudieron cargar los productos.'), findsOneWidget);
+    expect(
+      find.text(
+        'No se pudo conectar con la tienda. Revisa tu conexión e intenta de nuevo.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Reintentar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chaqueta azul'), findsOneWidget);
+    expect(intentos, 2);
+    cliente.close();
+  });
+
+  testWidgets('muestra un error claro cuando la API devuelve un objeto', (
+    tester,
+  ) async {
+    final cliente = MockClient((_) async => http.Response('{}', 200));
+
+    await tester.pumpWidget(CatalogoApp(cliente: cliente));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No se pudieron cargar los productos.'), findsOneWidget);
+    expect(
+      find.text(
+        'La tienda envió un formato inesperado: se esperaba una lista de productos.',
+      ),
+      findsOneWidget,
+    );
+    cliente.close();
+  });
 }
