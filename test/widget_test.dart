@@ -98,4 +98,22 @@ void main() {
     expect(intentos, 2);
     cliente.close();
   });
+
+  testWidgets('muestra un error claro cuando la API devuelve un objeto', (
+    tester,
+  ) async {
+    final cliente = MockClient((_) async => http.Response('{}', 200));
+
+    await tester.pumpWidget(CatalogoApp(cliente: cliente));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No se pudieron cargar los productos.'), findsOneWidget);
+    expect(
+      find.text(
+        'La tienda envió un formato inesperado: se esperaba una lista de productos.',
+      ),
+      findsOneWidget,
+    );
+    cliente.close();
+  });
 }

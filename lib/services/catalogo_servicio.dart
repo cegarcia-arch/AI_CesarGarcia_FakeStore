@@ -46,8 +46,12 @@ class CatalogoServicio {
     }
 
     try {
-      final datos =
-          jsonDecode(utf8.decode(respuesta.bodyBytes)) as List<dynamic>;
+      final datos = jsonDecode(utf8.decode(respuesta.bodyBytes));
+      if (datos is! List<dynamic>) {
+        throw const CatalogoException(
+          'La tienda envió un formato inesperado: se esperaba una lista de productos.',
+        );
+      }
       return datos
           .map((dato) => Producto.fromJson(dato as Map<String, dynamic>))
           .toList();

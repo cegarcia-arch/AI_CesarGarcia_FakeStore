@@ -71,4 +71,23 @@ void main() {
     );
     cliente.close();
   });
+
+  test(
+    'informa cuando la API devuelve un objeto en lugar de una lista',
+    () async {
+      final cliente = MockClient((_) async => http.Response('{}', 200));
+
+      await expectLater(
+        CatalogoServicio(cliente).obtenerProductos(),
+        throwsA(
+          isA<CatalogoException>().having(
+            (e) => e.mensaje,
+            'mensaje',
+            'La tienda envió un formato inesperado: se esperaba una lista de productos.',
+          ),
+        ),
+      );
+      cliente.close();
+    },
+  );
 }
