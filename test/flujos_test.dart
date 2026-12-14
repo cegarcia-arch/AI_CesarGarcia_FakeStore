@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:ai_cesar_garcia_fakestore/main.dart';
 import 'package:ai_cesar_garcia_fakestore/services/favoritos_repositorio.dart';
 import 'package:flutter/material.dart';
@@ -18,21 +16,35 @@ const respuesta =
     '"image":"https://ejemplo.test/camisa.png"}'
     ']';
 
+// El flujo de pantalla no necesita abrir archivos; la persistencia real de Hive
+// se comprueba por separado en favoritos_repositorio_test.dart.
+class _CajaFavoritosFalsa implements Box<Map> {
+  final Map<dynamic, Map> _datos = {};
+
+  @override
+  Iterable<Map> get values => _datos.values;
+
+  @override
+  bool containsKey(dynamic key) => _datos.containsKey(key);
+
+  @override
+  Map? get(dynamic key, {Map? defaultValue}) => _datos[key] ?? defaultValue;
+
+  @override
+  Future<void> put(dynamic key, Map value) async {
+    _datos[key] = value;
+  }
+
+  @override
+  Future<void> delete(dynamic key) async {
+    _datos.remove(key);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
-  late Directory carpeta;
-  late FavoritosRepositorio favoritos;
-
-  setUpAll(() async {
-    carpeta = Directory.systemTemp.createTempSync('flujo_favoritos_');
-    Hive.init(carpeta.path);
-    final caja = await Hive.openBox<Map>('flujo');
-    favoritos = FavoritosRepositorio(caja);
-  });
-
-  tearDownAll(() {
-    carpeta.deleteSync(recursive: true);
-  });
-
   testWidgets('valida la búsqueda y filtra el catálogo', (tester) async {
     final cliente = MockClient((_) async => http.Response(respuesta, 200));
     await tester.pumpWidget(CatalogoApp(cliente: cliente));
@@ -93,6 +105,7 @@ void main() {
     tester,
   ) async {
     final cliente = MockClient((_) async => http.Response(respuesta, 200));
+    final favoritos = FavoritosRepositorio(_CajaFavoritosFalsa());
     try {
       await tester.pumpWidget(
         CatalogoApp(cliente: cliente, favoritos: favoritos),
@@ -126,6 +139,7 @@ void main() {
     } finally {
       await tester.pumpWidget(const SizedBox.shrink());
       cliente.close();
+      favoritos.dispose();
     }
   });
 }
