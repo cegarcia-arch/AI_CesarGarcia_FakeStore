@@ -54,8 +54,10 @@ class CatalogoErrorEstado extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 Semantics(
+                  container: true,
                   button: true,
                   label: 'Reintentar cargar el catálogo',
+                  excludeSemantics: true,
                   child: FilledButton.icon(
                     onPressed: onReintentar,
                     style: FilledButton.styleFrom(

@@ -1,4 +1,4 @@
-﻿import 'package:ai_cesar_garcia_fakestore/models/producto.dart';
+import 'package:ai_cesar_garcia_fakestore/models/producto.dart';
 import 'package:ai_cesar_garcia_fakestore/models/producto_es.dart';
 import 'package:ai_cesar_garcia_fakestore/services/catalogo_servicio.dart';
 import 'package:ai_cesar_garcia_fakestore/services/favoritos_repositorio.dart';
@@ -50,7 +50,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('CatÃ¡logo de tienda'),
+        title: const Text('Catálogo de tienda'),
         actions: [
           if (widget.favoritos != null)
             IconButton(
@@ -101,7 +101,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                   ),
                   if (_consulta.isNotEmpty)
                     IconButton(
-                      tooltip: 'Limpiar bÃºsqueda',
+                      tooltip: 'Limpiar búsqueda',
                       onPressed: () => setState(() {
                         _busqueda.clear();
                         _consulta = '';
@@ -170,7 +170,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     if (error is CatalogoException) {
       return error.mensaje;
     }
-    return 'OcurriÃ³ un problema inesperado al consultar la tienda.';
+    return 'Ocurrió un problema inesperado al consultar la tienda.';
   }
 
   void _buscar() {
