@@ -62,6 +62,42 @@ void main() {
     cliente.close();
   });
 
+  testWidgets('filtra productos por categoría y permite mostrar todos', (
+    tester,
+  ) async {
+    final cliente = MockClient(
+      (_) async => http.Response(
+        '[{"id":1,"title":"Anillo","price":10,'
+        '"description":"Dorado","category":"jewelery",'
+        '"image":"https://ejemplo.test/anillo.png"},'
+        '{"id":2,"title":"Audífonos","price":20,'
+        '"description":"Inalámbricos","category":"electronics",'
+        '"image":"https://ejemplo.test/audifonos.png"}]',
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      ),
+    );
+
+    await tester.pumpWidget(CatalogoApp(cliente: cliente));
+    await tester.pumpAndSettle();
+    expect(find.text('Anillo'), findsOneWidget);
+    expect(find.text('Audífonos'), findsOneWidget);
+
+    await tester.tap(find.text('Todas las categorías'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Joyería').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Anillo'), findsOneWidget);
+    expect(find.text('Audífonos'), findsNothing);
+
+    await tester.tap(find.text('Joyería'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Todas las categorías').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Audífonos'), findsOneWidget);
+    cliente.close();
+  });
+
   testWidgets('muestra error claro de conexión y se recupera al reintentar', (
     tester,
   ) async {

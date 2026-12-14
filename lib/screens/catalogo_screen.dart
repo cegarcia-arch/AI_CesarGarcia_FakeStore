@@ -25,6 +25,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
   final _formulario = GlobalKey<FormState>();
   final _busqueda = TextEditingController();
   String _consulta = '';
+  String? _categoria;
 
   @override
   void initState() {
@@ -127,36 +128,86 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                   );
                 }
 
-                final productos = (resultado.data ?? [])
-                    .where(
-                      (producto) => producto.tituloEnEspanol
-                          .toLowerCase()
-                          .contains(_consulta),
-                    )
-                    .toList();
-                if (productos.isEmpty) {
-                  return Center(
-                    child: Text(
-                      _consulta.isEmpty
-                          ? 'No hay productos disponibles.'
-                          : 'No se encontraron productos.',
-                    ),
+                final todos = resultado.data ?? [];
+                if (todos.isEmpty) {
+                  return const Center(
+                    child: Text('No hay productos disponibles.'),
                   );
                 }
-                return ListView.builder(
-                  itemCount: productos.length,
-                  itemBuilder: (context, indice) => ProductoTarjeta(
-                    producto: productos[indice],
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => DetalleScreen(
-                          producto: productos[indice],
-                          favoritos: widget.favoritos,
-                        ),
+
+                final categorias = <String, String>{
+                  for (final producto in todos)
+                    producto.categoria: producto.categoriaEnEspanol,
+                };
+                final categoriaActual = categorias.containsKey(_categoria)
+                    ? _categoria
+                    : null;
+                final productos = todos
+                    .where(
+                      (producto) =>
+                          (categoriaActual == null ||
+                              producto.categoria == categoriaActual) &&
+                          producto.tituloEnEspanol.toLowerCase().contains(
+                            _consulta,
+                          ),
+                    )
+                    .toList();
+                final opciones = categorias.entries.toList()
+                  ..sort((a, b) => a.value.compareTo(b.value));
+
+                return Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(
+                        children: [
+                          const Text('Categoría:'),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: DropdownButton<String>(
+                              isExpanded: true,
+                              value: categoriaActual ?? '',
+                              items: [
+                                const DropdownMenuItem(
+                                  value: '',
+                                  child: Text('Todas las categorías'),
+                                ),
+                                for (final opcion in opciones)
+                                  DropdownMenuItem(
+                                    value: opcion.key,
+                                    child: Text(opcion.value),
+                                  ),
+                              ],
+                              onChanged: (valor) => setState(
+                                () => _categoria = valor == '' ? null : valor,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
+                    Expanded(
+                      child: productos.isEmpty
+                          ? const Center(
+                              child: Text('No se encontraron productos.'),
+                            )
+                          : ListView.builder(
+                              itemCount: productos.length,
+                              itemBuilder: (context, indice) => ProductoTarjeta(
+                                producto: productos[indice],
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => DetalleScreen(
+                                      producto: productos[indice],
+                                      favoritos: widget.favoritos,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                    ),
+                  ],
                 );
               },
             ),

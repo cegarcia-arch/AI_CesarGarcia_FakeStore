@@ -16,6 +16,7 @@ Aplicación móvil en Flutter para explorar productos de [Fake Store API](https:
 
 - Ver el catálogo y abrir el detalle de cada producto.
 - Buscar productos por nombre. Si la búsqueda está vacía o tiene menos de dos caracteres, la app muestra un aviso.
+- Filtrar el catálogo por categoría y volver a mostrar todas las categorías desde el selector.
 - Volver a intentar la carga cuando falla la conexión.
 - Agregar o quitar favoritos y escribir una nota para cada uno. La lista y las notas siguen disponibles al volver a abrir la app en el mismo dispositivo.
 
