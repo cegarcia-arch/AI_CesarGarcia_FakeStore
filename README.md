@@ -20,6 +20,7 @@ La nota del favorito también se comprobó después de cerrar y volver a abrir l
 ## Funcionalidades
 
 - Consulta asíncrona de productos con `http` y conversión JSON mediante `Producto.fromJson`.
+- Presentación en español de los 20 productos actuales de la API: nombres, categorías y descripciones. Se conserva el JSON original y también se busca por el nombre que aparece en pantalla.
 - Lista dinámica con tarjetas personalizadas, indicador de carga, error y botón de reintento.
 - Búsqueda por nombre con dos reglas: texto obligatorio y mínimo de dos caracteres.
 - Navegación entre catálogo, detalle y favoritos; el producto elegido se pasa a la pantalla de detalle.
